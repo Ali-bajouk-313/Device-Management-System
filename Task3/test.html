@@ -1,0 +1,34 @@
+﻿<!DOCTYPE html>
+<html ng-app="testApp">
+<head>
+    <title>AngularJS Test</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
+</head>
+<body ng-controller="TestController as ctrl">
+
+    <h1>AngularJS Test Page</h1>
+
+    <p>Devices count: {{ctrl.devices.length}}</p>
+
+    <ul>
+        <li ng-repeat="d in ctrl.devices">{{d.Id}} - {{d.Name}}</li>
+    </ul>
+
+    <script>
+        angular.module('testApp', [])
+            .controller('TestController', function ($http) {
+                var vm = this;
+                vm.devices = [];
+
+                $http.get('/api/devices').then(function(response) {
+                    vm.devices = response.data;
+                    console.log("Devices loaded", vm.devices);
+                }, function(error) {
+                    console.error("API error", error);
+                });
+            });
+    </script>
+
+</body>
+</html>
+

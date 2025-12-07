@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html ng-app="testApp">
+<head>
+    <meta charset="utf-8" />
+    <title>Unreserve Button Test</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
+    <style>
+        button[disabled] {
+            background-color: #ccc !important;
+            cursor: not-allowed !important;
+        }
+    </style>
+</head>
+<body ng-controller="TestCtrl as vm">
+
+    <h3>Unreserve Button Enable Test</h3>
+
+    <div ng-if="vm.reservedPhones.length > 0">
+        <p>Client: <strong>{{vm.clientName}}</strong></p>
+
+        <div ng-if="vm.isMultiple">
+            <label>Select phone number to unreserve:</label>
+            <select class="form-control"
+                    ng-model="vm.selectedPhoneId"
+                    ng-options="phone.Id as phone.Number for phone in vm.reservedPhones"
+                    ng-change="vm.onPhoneSelected()"
+                    required>
+                <option value="">-- Select Phone Number --</option>
+            </select>
+        </div>
+
+        <div ng-if="!vm.isMultiple">
+            <p>Only one reserved phone number found:</p>
+            <p><strong>{{vm.reservedPhones[0].Number}}</strong></p>
+        </div>
+
+        <p>Selected Phone ID: {{vm.selectedPhoneId}}</p>
+        <p>Is Phone Selected: {{vm.isPhoneSelected}}</p>
+
+        <button ng-click="vm.unreserve()"
+                ng-disabled="vm.isMultiple && !vm.isPhoneSelected">
+            Unreserve
+        </button>
+    </div>
+
+    <div ng-if="vm.reservedPhones.length === 0">
+        <p>No active reservations found for this client.</p>
+    </div>
+
+    <script>
+    angular.module('testApp', [])
+      .controller('TestCtrl', ['$scope', function ($scope) {
+        var vm = this;
+        vm.clientName = "Sample Client";
+
+        // Simulate reserved phones returned by server
+        vm.reservedPhones = [
+          { Id: 101, Number: "123-456-7890" },
+          { Id: 102, Number: "987-654-3210" }
+        ];
+        vm.isMultiple = vm.reservedPhones.length > 1;
+
+        vm.selectedPhoneId = null;
+        vm.isPhoneSelected = false;
+
+        vm.onPhoneSelected = function () {
+          vm.isPhoneSelected = !!vm.selectedPhoneId;
+          console.log("onPhoneSelected called: selectedPhoneId=", vm.selectedPhoneId, "isPhoneSelected=", vm.isPhoneSelected);
+          if (!$scope.$$phase) $scope.$apply();
+        };
+
+        vm.unreserve = function () {
+          alert("Unreserved phone ID: " + vm.selectedPhoneId);
+        };
+      }]);
+    </script>
+</body>
+</html>

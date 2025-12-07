@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html ng-app="authApp">
+<head>
+    <meta charset="utf-8" />
+    <title>Login | Secure Access</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background-color: #eef2f7;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login-container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            max-width: 400px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+            .login-header h3 {
+                font-size: 24px;
+                color: #34495e;
+                margin: 0;
+                font-weight: 600;
+            }
+
+        .form-group label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-control {
+            height: 45px;
+            font-size: 15px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            box-shadow: none;
+            transition: border-color 0.3s ease;
+        }
+
+            .form-control:focus {
+                border-color: #007bff;
+                outline: none;
+                box-shadow: 0 0 5px rgba(0,123,255,0.5);
+            }
+
+        .btn-login {
+            background-color: #007bff;
+            border: none;
+            color: white;
+            font-weight: 700;
+            width: 100%;
+            height: 45px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+            cursor: pointer;
+        }
+
+            .btn-login:hover,
+            .btn-login:focus {
+                background-color: #0056b3;
+                outline: none;
+            }
+
+        .alert {
+            margin-top: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px 15px;
+        }
+    </style>
+</head>
+<body ng-controller="LoginController">
+
+    <div class="login-container">
+        <div class="login-header">
+            <h3>System Login</h3>
+        </div>
+
+        <form name="loginForm" ng-submit="login()" novalidate autocomplete="off">
+            <div class="form-group" ng-class="{'has-error': submitted && loginForm.username.$invalid}">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" ng-model="user.username"
+                       class="form-control" placeholder="Enter your username" required />
+                <div class="help-block" ng-show="submitted && loginForm.username.$invalid">
+                    Username is required.
+                </div>
+            </div>
+
+            <div class="form-group" ng-class="{'has-error': submitted && loginForm.password.$invalid}">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" ng-model="user.password"
+                       class="form-control" placeholder="Enter your password" required />
+                <div class="help-block" ng-show="submitted && loginForm.password.$invalid">
+                    Password is required.
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">Sign In</button>
+        </form>
+
+        <div class="alert alert-danger" ng-if="errorMessage">{{ errorMessage }}</div>
+        <div class="alert alert-success" ng-if="successMessage">{{ successMessage }}</div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
+    <script>
+        angular.module('authApp', [])
+            .controller('LoginController', ['$scope', '$http', '$window', function ($scope, $http, $window) {
+                $scope.user = {};
+                $scope.errorMessage = '';
+                $scope.successMessage = '';
+                $scope.submitted = false;
+
+                $scope.login = function () {
+                    $scope.submitted = true;
+                    $scope.errorMessage = '';
+                    $scope.successMessage = '';
+
+                    if (!$scope.user.username || !$scope.user.password) {
+                        $scope.errorMessage = "❌ Username and password are required.";
+                        return;
+                    }
+
+                    if ($scope.loginForm.$invalid) {
+                        return;
+                    }
+
+                    $http.post('/api/account/login', $scope.user)
+                        .then(function (response) {
+                            if (response.data.success === true) {
+                                // No sessionStorage, backend manages session now
+
+                                $scope.successMessage = response.data.message || "Login successful!";
+                                $scope.errorMessage = '';
+
+                                setTimeout(function () {
+                                    $window.location.href = '/Home/Index'; // Change if needed
+                                }, 800);
+                            } else {
+                                $scope.errorMessage = response.data.message || "Invalid username or password.";
+                                $scope.successMessage = '';
+                            }
+                        }, function () {
+                            $scope.errorMessage = "Server error. Please try again later.";
+                            $scope.successMessage = '';
+                        });
+                };
+            }]);
+    </script>
+</body>
+</html>

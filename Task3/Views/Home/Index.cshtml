@@ -1,0 +1,537 @@
+﻿<!DOCTYPE html>
+<html ng-app="devicesApp">
+<head>
+    <meta charset="utf-8" />
+    <title>Devices Page</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
+    <script src="https://angular-ui.github.io/bootstrap/ui-bootstrap-tpls-0.14.3.js"></script>
+
+    <style>
+    html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  background-color: #f0f2f5;
+  color: #333;
+  overflow: auto;
+}
+
+/* Scrollbar */
+body::-webkit-scrollbar {
+  width: 10px;
+}
+body::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 10px;
+}
+body::-webkit-scrollbar-track {
+  background-color: #f0f2f5;
+}
+
+/* Navbar */
+.navbar {
+  background: #ffffff;
+  padding: 20px 30px;
+  border-radius: 12px;
+  margin: 20px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+.navbar .container-fluid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.navbar .navbar-brand {
+  font-size: 26px;
+  font-weight: 700;
+  color: #2d3436;
+}
+.navbar .nav > li > a {
+  color: #555 !important;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 8px;
+  transition: background-color 0.25s ease;
+}
+.navbar .nav > li > a:hover,
+.navbar .nav > li.active > a {
+  background-color: #dfe6e9 !important;
+  color: #0984e3 !important;
+}
+
+/* Form */
+.form-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+.form-inline input,
+.form-inline select {
+  padding: 12px 16px;
+  font-size: 15px;
+  border: none;
+  border-radius: 10px;
+  width: 240px;
+  background-color: #ffffff;
+  box-shadow: inset 2px 2px 6px #dcdde1, inset -2px -2px 6px #ffffff;
+  transition: all 0.2s ease-in-out;
+}
+.form-inline input:focus,
+.form-inline select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(9, 132, 227, 0.25);
+}
+
+/* Buttons */
+.btn {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 3px 3px 8px rgba(0,0,0,0.05);
+  transition: background 0.3s ease, transform 0.2s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary    { background: #0984e3; color: #fff; }
+.btn-success    { background: #00b894; color: #fff; }
+.btn-info       { background: #74b9ff; color: #fff; }
+.btn-warning    { background: #fdcb6e; color: #2d3436; }
+.btn-default    { background: #dfe6e9; color: #2d3436; }
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 12px;
+  margin-bottom: 30px;
+}
+th, td {
+  padding: 16px;
+  background: #ffffff;
+  border-radius: 12px;
+  text-align: left;
+  box-shadow: 2px 2px 6px rgba(0,0,0,0.03);
+}
+th {
+  background-color: #f5f6fa;
+  font-weight: bold;
+  color: #2d3436;
+}
+tbody tr:hover td {
+  background-color: #e3f2fd;
+}
+
+/* Action Buttons */
+.action-buttons .btn {
+  margin-right: 10px;
+}
+.action-buttons .btn:last-child {
+  margin-right: 0;
+}
+
+/* Modal */
+.modal-header {
+  background-color: #2d3436;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  padding: 16px;
+}
+.modal-content {
+  border-radius: 12px;
+  background-color: #ffffff;
+  padding: 16px;
+}
+.modal-footer {
+  text-align: right;
+  padding: 16px;
+}
+
+/* Toasts */
+.toast-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.toast-message {
+  background-color: #00b894;
+  color: #ffffff;
+  padding: 14px 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  position: relative;
+  min-width: 240px;
+}
+.toast-message.error {
+  background-color: #d63031;
+}
+.toast-message.warning {
+  background-color: #e17055;
+}
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background-color: #55efc4;
+  animation: progressBar 2.5s ease-out forwards;
+  border-radius: 0 0 10px 10px;
+  width: 100%;
+}
+
+
+/* Validation Error */
+.validation-error {
+  color: #d63031;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+
+    </style>
+
+</head>
+<body ng-controller="MainCtrl as ctrl">
+
+    <!-- Toast Messages -->
+    <div class="toast-container" ng-show="toastMessages.length > 0" aria-live="polite" aria-atomic="true">
+        <div class="toast-message" ng-repeat="toast in toastMessages track by $index"
+             ng-class="{'error': toast.type === 'danger', 'warning': toast.type === 'warning'}">
+            <span ng-bind="toast.text"></span>
+            <div class="toast-progress"></div>
+        </div>
+    </div>
+
+    <!-- Full-width container with margin -->
+    <div ng-if="ctrl.pageReady" class="container-fluid" style="padding: 0 30px; margin-top: 15px;">
+        <nav class="navbar navbar-default">
+            <div class="container-fluid">
+                <div class="navbar-header">
+                    <a class="navbar-brand" href="#">Device Management</a>
+                </div>
+                <ul class="nav navbar-nav">
+                    <li><a href="/Home/Index">Device</a></li>
+                    <li><a href="/Home/Client">Client</a></li>
+                    <li><a href="/Home/Phone">Phone</a></li>
+                    <li><a href="/Home/Reservations">Reservation</a></li>
+                    <li><a href="/Home/ClientTypeReport">Client Type Report</a></li>
+                    <li><a href="/Home/PhoneNumberStatusReport">Phone Status Report</a></li>
+                    <li ng-if="!ctrl.isLoggedIn"><a href="/Home/Login">Login</a></li>
+                    <li ng-if="ctrl.isLoggedIn"><a href="#" ng-click="ctrl.logout()">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <h1 style="text-align:center; font-size:28px; font-weight:700; color:#2c3e50; margin: 30px 0 25px;">
+            Devices Page
+        </h1>
+
+        <div class="form-inline">
+            <input type="text" ng-model="ctrl.searchText" placeholder="Search Device" />
+            <device-selector selected-device-id="ctrl.selectedDeviceId"></device-selector>
+            <button class="btn btn-primary" ng-click="ctrl.checkAndSearch()">Search</button>
+            <button class="btn btn-success" ng-click="ctrl.checkAndAdd()">ADD</button>
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-if="ctrl.filteredDevices.length === 0">
+                    <td colspan="3" class="text-center">No devices found</td>
+                </tr>
+                <tr ng-repeat="device in ctrl.filteredDevices">
+                    <td>{{device.Id}}</td>
+                    <td>{{device.Name}}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-info" ng-click="ctrl.checkAndEdit(device)">Edit</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        angular.module('devicesApp', ['ui.bootstrap'])
+            .factory('toastService', ['$rootScope', '$timeout', function ($rootScope, $timeout) {
+                // Store messages on rootScope to access anywhere
+                $rootScope.toastMessages = [];
+
+                return {
+                    show: function (text, type = 'success', duration = 2000) {
+                        var toast = { text: text, type: type };
+                        $rootScope.toastMessages.push(toast);
+                        $timeout(function () {
+                            var index = $rootScope.toastMessages.indexOf(toast);
+                            if (index > -1) {
+                                $rootScope.toastMessages.splice(index, 1);
+                            }
+                        }, duration);
+                    }
+                };
+            }])
+            .controller('MainCtrl', ['$http', '$uibModal', 'toastService', '$timeout', function ($http, $uibModal, toastService, $timeout) {
+                var vm = this;
+                vm.devices = [];
+                vm.filteredDevices = [];
+                vm.isLoggedIn = false;
+                vm.pageReady = false;
+
+                $http.get('/api/account/isloggedin').then(function (res) {
+                    vm.isLoggedIn = res.data.isLoggedIn;
+
+                    if (!vm.isLoggedIn) {
+                        // No toast on redirect
+                        $timeout(function () { window.location.href = '/Home/Login'; }, 100);
+                    } else {
+                        vm.pageReady = true;
+                        loadDevices();
+                    }
+                }, function () {
+                    // No toast on redirect
+                    $timeout(function () { window.location.href = '/Home/Login'; }, 100);
+                });
+
+                function loadDevices() {
+                    $http.get('/api/device').then(function (res) {
+                        vm.devices = res.data;
+                        vm.filteredDevices = angular.copy(vm.devices);
+                    });
+                }
+
+                function validateDeviceName(name) {
+                    if (!name) return "Please enter a device name.";
+                    if (name.length < 3) return "Device name must be at least 3 characters long.";
+                    var validPattern = /^[a-zA-Z0-9 .-]+$/;
+                    if (!validPattern.test(name)) return "Device name can only contain letters, numbers, spaces, dots, and hyphens.";
+                    if (!/[a-zA-Z]/.test(name)) return "Device name must contain at least one letter.";
+                    var bannedWords = ['abc', 'test', 'xyz', '123', 'aaa', 'bbb', 'ccc'];
+                    if (bannedWords.indexOf(name.toLowerCase()) !== -1) return "Please enter a valid device name, not a placeholder or nonsense word.";
+                    var allSame = name.split('').every(function (c) { return c === name[0]; });
+                    if (allSame) return "Device name cannot consist of the same character repeated.";
+                    return null;
+                }
+
+                vm.checkAndAdd = function () {
+                    var modalInstance = $uibModal.open({
+                        templateUrl: 'addModal.html',
+                        controller: 'AddDeviceModalCtrl',
+                        controllerAs: 'modalCtrl',
+                        resolve: {
+                            devicesList: function () {
+                                return vm.devices;
+                            }
+                        }
+                    });
+
+                    modalInstance.result.then(function () {
+                        loadDevices();
+                    });
+                };
+
+                vm.checkAndEdit = function (device) {
+                    var modalInstance = $uibModal.open({
+                        templateUrl: 'editModal.html',
+                        controller: 'EditDeviceModalCtrl',
+                        controllerAs: 'modalCtrl',
+                        resolve: {
+                            devicesList: function () {
+                                return vm.devices;
+                            },
+                            device: function () {
+                                return device;
+                            }
+                        }
+                    });
+
+                    modalInstance.result.then(function () {
+                        loadDevices();
+                    });
+                };
+
+                vm.checkAndSearch = function () {
+                    var search = vm.searchText ? vm.searchText.toLowerCase() : '';
+                    var selected = vm.selectedDeviceId;
+                    vm.filteredDevices = vm.devices.filter(function (d) {
+                        return (!search || d.Name.toLowerCase().includes(search)) &&
+                            (!selected || d.Id == selected);
+                    });
+                };
+
+                vm.logout = function () {
+                    $http.post('/api/account/logout').then(function () {
+                        vm.isLoggedIn = false;
+                        window.location.href = '/Home/Login';
+                    }, function () {
+                        toastService.show('Error logging out. Please try again.', 'danger');
+                    });
+                };
+
+            }])
+            // Add Device Modal Controller
+            .controller('AddDeviceModalCtrl', ['$scope', '$uibModalInstance', '$http', 'devicesList', 'toastService',
+                function ($scope, $uibModalInstance, $http, devicesList, toastService) {
+                    $scope.device = { Name: '' };
+                    $scope.errorMessage = '';
+                    $scope.devicesList = devicesList;
+
+                    function validateDeviceName(name) {
+                        if (!name) return "Please enter a device name.";
+                        if (name.length < 3) return "Device name must be at least 3 characters long.";
+                        var validPattern = /^[a-zA-Z0-9 .-]+$/;
+                        if (!validPattern.test(name)) return "Device name can only contain letters, numbers, spaces, dots, and hyphens.";
+                        if (!/[a-zA-Z]/.test(name)) return "Device name must contain at least one letter.";
+                        var bannedWords = ['abc', 'test', 'xyz', '123', 'aaa', 'bbb', 'ccc'];
+                        if (bannedWords.indexOf(name.toLowerCase()) !== -1) return "Please enter a valid device name, not a placeholder or nonsense word.";
+                        var allSame = name.split('').every(function (c) { return c === name[0]; });
+                        if (allSame) return "Device name cannot consist of the same character repeated.";
+                        return null;
+                    }
+
+                    $scope.save = function () {
+                        var name = $scope.device.Name ? $scope.device.Name.trim() : '';
+                        var validationError = validateDeviceName(name);
+                        if (validationError) {
+                            $scope.errorMessage = validationError;
+                            return;
+                        }
+                        var duplicate = $scope.devicesList.some(function (d) {
+                            return d.Name.toLowerCase() === name.toLowerCase();
+                        });
+                        if (duplicate) {
+                            $scope.errorMessage = 'Device name already exists.';
+                            return;
+                        }
+                        $http.post('/api/device', { Name: name }).then(function () {
+                            toastService.show("Device '" + name + "' was added successfully.");
+                            $uibModalInstance.close();
+                        }, function (err) {
+                            $scope.errorMessage = err.data.message || 'Failed to add device.';
+                            toastService.show($scope.errorMessage, 'danger');
+                        });
+                    };
+
+                    $scope.cancel = function () {
+                        $uibModalInstance.dismiss();
+                    };
+                }])
+            // Edit Device Modal Controller
+            .controller('EditDeviceModalCtrl', ['$scope', '$uibModalInstance', '$http', 'devicesList', 'device', 'toastService',
+                function ($scope, $uibModalInstance, $http, devicesList, device, toastService) {
+                    $scope.device = angular.copy(device);
+                    $scope.errorMessage = '';
+                    $scope.devicesList = devicesList;
+
+                    function validateDeviceName(name) {
+                        if (!name) return "Please enter a device name.";
+                        if (name.length < 3) return "Device name must be at least 3 characters long.";
+                        var validPattern = /^[a-zA-Z0-9 .-]+$/;
+                        if (!validPattern.test(name)) return "Device name can only contain letters, numbers, spaces, dots, and hyphens.";
+                        if (!/[a-zA-Z]/.test(name)) return "Device name must contain at least one letter.";
+                        var bannedWords = ['abc', 'test', 'xyz', '123', 'aaa', 'bbb', 'ccc'];
+                        if (bannedWords.indexOf(name.toLowerCase()) !== -1) return "Please enter a valid device name, not a placeholder or nonsense word.";
+                        var allSame = name.split('').every(function (c) { return c === name[0]; });
+                        if (allSame) return "Device name cannot consist of the same character repeated.";
+                        return null;
+                    }
+
+                    $scope.update = function () {
+                        var name = $scope.device.Name ? $scope.device.Name.trim() : '';
+                        var validationError = validateDeviceName(name);
+                        if (validationError) {
+                            $scope.errorMessage = validationError;
+                            return;
+                        }
+                        var duplicate = $scope.devicesList.some(function (d) {
+                            return d.Id !== $scope.device.Id && d.Name.toLowerCase() === name.toLowerCase();
+                        });
+                        if (duplicate) {
+                            $scope.errorMessage = 'Device name already exists.';
+                            return;
+                        }
+                        $http.put('/api/device/' + $scope.device.Id, { Name: name }).then(function () {
+                            toastService.show("Device '" + name + "' was updated successfully.");
+                            $uibModalInstance.close();
+                        }, function (err) {
+                            $scope.errorMessage = err.data.message || 'Failed to update device.';
+                            toastService.show($scope.errorMessage, 'danger');
+                        });
+                    };
+
+                    $scope.cancel = function () {
+                        $uibModalInstance.dismiss();
+                    };
+                }])
+            .directive('deviceSelector', ['$http', function ($http) {
+                return {
+                    restrict: 'E',
+                    scope: {
+                        selectedDeviceId: '='
+                    },
+                    template: `
+                <select class="form-control" ng-model="selectedDeviceId" ng-options="device.Id as device.Name for device in devices">
+                  <option value="">-- Select Device --</option>
+                </select>
+              `,
+                    link: function (scope) {
+                        scope.devices = [];
+                        $http.get('/api/device').then(function (res) {
+                            scope.devices = res.data;
+                        });
+                    }
+                };
+            }]);
+    </script>
+
+    <!-- Add Device Modal -->
+    <script type="text/ng-template" id="addModal.html">
+        <div class="modal-header">
+            <h3 class="modal-title">Add Device</h3>
+        </div>
+        <div class="modal-body">
+            <input type="text" ng-model="device.Name" list="validDevicesList" class="form-control" placeholder="Device Name" autocomplete="off" />
+            <div class="validation-error" ng-if="errorMessage">{{errorMessage}}</div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-success" ng-click="save()">Add</button>
+            <button class="btn btn-default" ng-click="cancel()">Cancel</button>
+        </div>
+    </script>
+
+    <!-- Edit Device Modal -->
+    <script type="text/ng-template" id="editModal.html">
+        <div class="modal-header">
+            <h3 class="modal-title">Edit Device</h3>
+        </div>
+        <div class="modal-body">
+            <input type="text" ng-model="device.Name" list="validDevicesList" class="form-control" placeholder="Device Name" autocomplete="off" />
+            <div class="validation-error" ng-if="errorMessage">{{errorMessage}}</div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-success" ng-click="update()">Save</button>
+            <button class="btn btn-default" ng-click="cancel()">Cancel</button>
+        </div>
+    </script>
+
+</body>
+</html>

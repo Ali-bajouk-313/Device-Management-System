@@ -1,0 +1,342 @@
+﻿<!DOCTYPE html>
+<html ng-app="reportApp">
+<head>
+    <meta charset="utf-8" />
+    <title>Client Type Report</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            overflow: auto;
+        }
+
+            /* Scrollbar */
+            body::-webkit-scrollbar {
+                width: 10px;
+            }
+
+            body::-webkit-scrollbar-thumb {
+                background-color: #ccc;
+                border-radius: 10px;
+            }
+
+            body::-webkit-scrollbar-track {
+                background-color: #f0f2f5;
+            }
+
+        /* Navbar */
+        .navbar {
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin: 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+
+            .navbar .container-fluid {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .navbar .navbar-brand {
+                font-size: 26px;
+                font-weight: 700;
+                color: #2d3436;
+            }
+
+            .navbar .nav > li > a {
+                color: #555 !important;
+                font-weight: 600;
+                padding: 10px 16px;
+                border-radius: 8px;
+                transition: background-color 0.25s ease;
+            }
+
+                .navbar .nav > li > a:hover,
+                .navbar .nav > li.active > a {
+                    background-color: #dfe6e9 !important;
+                    color: #0984e3 !important;
+                }
+
+        /* Form */
+        .form-inline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+            .form-inline input,
+            .form-inline select {
+                padding: 12px 16px;
+                font-size: 15px;
+                border: none;
+                border-radius: 10px;
+                width: 240px;
+                background-color: #ffffff;
+                box-shadow: inset 2px 2px 6px #dcdde1, inset -2px -2px 6px #ffffff;
+                transition: all 0.2s ease-in-out;
+            }
+
+                .form-inline input:focus,
+                .form-inline select:focus {
+                    outline: none;
+                    box-shadow: 0 0 0 3px rgba(9, 132, 227, 0.25);
+                }
+
+        /* Buttons */
+        .btn {
+            font-size: 15px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.05);
+            transition: background 0.3s ease, transform 0.2s;
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+            }
+
+        .btn-primary {
+            background: #0984e3;
+            color: #fff;
+        }
+
+        .btn-success {
+            background: #00b894;
+            color: #fff;
+        }
+
+        .btn-info {
+            background: #74b9ff;
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: #fdcb6e;
+            color: #2d3436;
+        }
+
+        .btn-default {
+            background: #dfe6e9;
+            color: #2d3436;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+            margin-bottom: 30px;
+        }
+
+        th, td {
+            padding: 16px;
+            background: #ffffff;
+            border-radius: 12px;
+            text-align: left;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.03);
+        }
+
+        th {
+            background-color: #f5f6fa;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        tbody tr:hover td {
+            background-color: #e3f2fd;
+        }
+
+        /* Action Buttons */
+        .action-buttons .btn {
+            margin-right: 10px;
+        }
+
+            .action-buttons .btn:last-child {
+                margin-right: 0;
+            }
+
+        /* Modal */
+        .modal-header {
+            background-color: #2d3436;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            padding: 16px;
+        }
+
+        .modal-content {
+            border-radius: 12px;
+            background-color: #ffffff;
+            padding: 16px;
+        }
+
+        .modal-footer {
+            text-align: right;
+            padding: 16px;
+        }
+
+        /* Toasts */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast-message {
+            background-color: #00b894;
+            color: #ffffff;
+            padding: 14px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+            min-width: 240px;
+        }
+
+            .toast-message.error {
+                background-color: #d63031;
+            }
+
+            .toast-message.warning {
+                background-color: #e17055;
+            }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background-color: #55efc4;
+            animation: progressBar 2.5s ease-out forwards;
+            border-radius: 0 0 10px 10px;
+            width: 100%;
+        }
+
+
+        /* Validation Error */
+        .validation-error {
+            color: #d63031;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body ng-controller="ReportController as ctrl">
+
+    <div ng-if="ctrl.isLoggedIn">
+
+        <nav class="navbar navbar-default">
+            <div class="container-fluid">
+                <div class="navbar-header">
+                    <a class="navbar-brand" href="#">Device Management</a>
+                </div>
+                <ul class="nav navbar-nav">
+                    <li><a href="/Home/Index">Device</a></li>
+                    <li><a href="/Home/Client">Client</a></li>
+                    <li><a href="/Home/Phone">Phone</a></li>
+                    <li><a href="/Home/Reservations">Reservation</a></li>
+                    <li class="active"><a href="/Home/ClientTypeReport">Client Type Report</a></li>
+                    <li><a href="/Home/PhoneNumberStatusReport">Phone Status Report</a></li>
+                    <li><a href="#" ng-click="ctrl.logout()">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <h2 style="text-align:center; font-size:28px; font-weight:700; color:#2c3e50; margin: 30px 0 25px;">Client Count by Type</h2>
+
+        <form class="form-inline" ng-submit="ctrl.loadReport()">
+            <select class="form-control" ng-model="ctrl.selectedType"
+                    ng-options="type.value as type.label for type in ctrl.clientTypes">
+                <option value="">-- All Types --</option>
+            </select>
+
+            <button type="submit">Filter</button>
+        </form>
+
+        <table class="table table-bordered" ng-if="ctrl.reportData.length > 0">
+            <thead>
+                <tr>
+                    <th>Client Type</th>
+                    <th>No. of Clients</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="item in ctrl.reportData">
+                    <td>{{item.Type}}</td>
+                    <td>{{item.NoOfClients}}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div ng-if="ctrl.reportData.length === 0" class="alert alert-info">
+            No report data to display.
+        </div>
+    </div>
+
+    <script>
+        angular.module('reportApp', [])
+            .controller('ReportController', ['$http', '$window', function ($http, $window) {
+                var vm = this;
+
+                vm.clientTypes = [
+                    { value: 0, label: 'Individual' },
+                    { value: 1, label: 'Organization' }
+                ];
+                vm.selectedType = '';
+                vm.reportData = [];
+                vm.isLoggedIn = false;
+
+                // Check login status silently
+                $http.get('/api/account/isloggedin').then(function (res) {
+                    if (!res.data.isLoggedIn) {
+                        $window.location.href = "/Home/Login";
+                    } else {
+                        vm.isLoggedIn = true;
+                        vm.loadReport();
+                    }
+                }, function () {
+                    $window.location.href = "/Home/Login";
+                });
+
+                vm.loadReport = function () {
+                    var url = '/api/client/report';
+                    if (vm.selectedType !== '' && vm.selectedType !== null && vm.selectedType !== undefined) {
+                        url += '?type=' + vm.selectedType;
+                    }
+
+                    $http.get(url).then(function (res) {
+                        vm.reportData = res.data;
+                    }, function () {
+                        vm.reportData = [];
+                    });
+                };
+
+                vm.logout = function () {
+                    $http.post('/api/account/logout').then(function () {
+                        $window.location.href = "/Home/Login";
+                    });
+                };
+            }]);
+    </script>
+
+</body>
+</html>

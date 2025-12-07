@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html ng-app="clientApplication">
+<head>
+    <meta charset="utf-8" />
+    <title>Client Management</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
+    <script src="https://angular-ui.github.io/bootstrap/ui-bootstrap-tpls-0.14.3.js"></script>
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            overflow: auto;
+        }
+
+            /* Scrollbar */
+            body::-webkit-scrollbar {
+                width: 10px;
+            }
+
+            body::-webkit-scrollbar-thumb {
+                background-color: #ccc;
+                border-radius: 10px;
+            }
+
+            body::-webkit-scrollbar-track {
+                background-color: #f0f2f5;
+            }
+
+        /* Navbar */
+        .navbar {
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin: 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+
+            .navbar .container-fluid {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .navbar .navbar-brand {
+                font-size: 26px;
+                font-weight: 700;
+                color: #2d3436;
+            }
+
+            .navbar .nav > li > a {
+                color: #555 !important;
+                font-weight: 600;
+                padding: 10px 16px;
+                border-radius: 8px;
+                transition: background-color 0.25s ease;
+            }
+
+                .navbar .nav > li > a:hover,
+                .navbar .nav > li.active > a {
+                    background-color: #dfe6e9 !important;
+                    color: #0984e3 !important;
+                }
+
+        /* Form */
+        .form-inline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+            .form-inline input,
+            .form-inline select {
+                padding: 12px 16px;
+                font-size: 15px;
+                border: none;
+                border-radius: 10px;
+                width: 240px;
+                background-color: #ffffff;
+                box-shadow: inset 2px 2px 6px #dcdde1, inset -2px -2px 6px #ffffff;
+                transition: all 0.2s ease-in-out;
+            }
+
+                .form-inline input:focus,
+                .form-inline select:focus {
+                    outline: none;
+                    box-shadow: 0 0 0 3px rgba(9, 132, 227, 0.25);
+                }
+
+        /* Buttons */
+        .btn {
+            font-size: 15px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.05);
+            transition: background 0.3s ease, transform 0.2s;
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+            }
+
+        .btn-primary {
+            background: #0984e3;
+            color: #fff;
+        }
+
+        .btn-success {
+            background: #00b894;
+            color: #fff;
+        }
+
+        .btn-info {
+            background: #74b9ff;
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: #fdcb6e;
+            color: #2d3436;
+        }
+
+        .btn-default {
+            background: #dfe6e9;
+            color: #2d3436;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+            margin-bottom: 30px;
+        }
+
+        th, td {
+            padding: 16px;
+            background: #ffffff;
+            border-radius: 12px;
+            text-align: left;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.03);
+        }
+
+        th {
+            background-color: #f5f6fa;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        tbody tr:hover td {
+            background-color: #e3f2fd;
+        }
+
+        /* Action Buttons */
+        .action-buttons .btn {
+            margin-right: 10px;
+        }
+
+            .action-buttons .btn:last-child {
+                margin-right: 0;
+            }
+
+        /* Modal */
+        .modal-header {
+            background-color: #2d3436;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            padding: 16px;
+        }
+
+        .modal-content {
+            border-radius: 12px;
+            background-color: #ffffff;
+            padding: 16px;
+        }
+
+        .modal-footer {
+            text-align: right;
+            padding: 16px;
+        }
+
+        /* Toasts */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast-message {
+            background-color: #00b894;
+            color: #ffffff;
+            padding: 14px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+            min-width: 240px;
+        }
+
+            .toast-message.error {
+                background-color: #d63031;
+            }
+
+            .toast-message.warning {
+                background-color: #e17055;
+            }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background-color: #55efc4;
+            animation: progressBar 2.5s ease-out forwards;
+            border-radius: 0 0 10px 10px;
+            width: 100%;
+        }
+
+
+        /* Validation Error */
+        .validation-error {
+            color: #d63031;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body ng-controller="ClientController as clientCtrl">
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Client Page -->
+    <div class="main-container" ng-if="clientCtrl.pageReady">
+        <nav class="navbar navbar-default">
+            <div class="container-fluid">
+                <div class="navbar-header">
+                    <a class="navbar-brand" href="#">Device Management</a>
+                </div>
+                <ul class="nav navbar-nav">
+                    <li><a href="/Home/Index">Device</a></li>
+                    <li><a href="/Home/Client">Client</a></li>
+                    <li><a href="/Home/Phone">Phone</a></li>
+                    <li><a href="/Home/Reservations">Reservation</a></li>
+                    <li><a href="/Home/ClientTypeReport">Client Type Report</a></li>
+                    <li><a href="/Home/PhoneNumberStatusReport">Phone Status Report</a></li>
+                    <li ng-if="!clientCtrl.isLoggedIn"><a href="/Home/Login">Login</a></li>
+                    <li ng-if="clientCtrl.isLoggedIn"><a href="#" ng-click="clientCtrl.logout()">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="content-area">
+            <h1 style="text-align:center; font-size:28px; font-weight:700; color:#2c3e50; margin: 30px 0 25px;">Client Page</h1>
+
+            <div class="form-inline">
+                <input type="text" ng-model="clientCtrl.filters.name" placeholder="Filter by Name" />
+                <select ng-model="clientCtrl.filters.type"
+                        ng-options="clientType.value as clientType.text for clientType in clientCtrl.clientTypes">
+                </select>
+                <button class="btn btn-success" ng-click="clientCtrl.openAddModal()">ADD</button>
+                <button class="btn btn-primary pull-right" ng-click="clientCtrl.search()">Search</button>
+            </div>
+
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Birth Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="client in clientCtrl.filteredClients">
+                        <td>{{client.Id}}</td>
+                        <td>{{client.Name}}</td>
+                        <td>{{client.Type === '0' ? 'Individual' : 'Organization'}}</td>
+                        <td>{{client.BirthDate ? (client.BirthDate | date:'yyyy-MM-dd') : '-'}}</td>
+                        <td class="action-buttons">
+                            <button class="btn btn-info" ng-click="clientCtrl.openEditModal(client)">Edit</button>
+                            <button class="btn btn-success" ng-click="clientCtrl.openReserveModal(client)">Reserve</button>
+                            <button class="btn btn-warning" ng-click="clientCtrl.openUnreserveModal(client)">Unreserve</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Templates -->
+    <script type="text/ng-template" id="addEditModal.html">
+        <div class="modal-header">
+            <h3 class="modal-title">{{isEdit ? 'Edit Client' : 'Add Client'}}</h3>
+        </div>
+        <div class="modal-body">
+            <form name="clientForm" novalidate>
+                <div class="form-group" ng-class="{'has-error': validationErrors.name}">
+                    <label>Name</label>
+                    <input type="text" ng-model="client.Name" class="form-control" required
+                           ng-pattern="/^[a-zA-Z\s]*$/" />
+                    <div class="validation-error" ng-if="validationErrors.name">{{validationErrors.name}}</div>
+                    <div class="validation-error" ng-if="clientForm.$dirty && clientForm.client.Name.$error.pattern">
+                        Name can only contain letters and spaces
+                    </div>
+                </div>
+                <div class="form-group" ng-class="{'has-error': validationErrors.type}">
+                    <label>Type</label>
+                    <select ng-model="client.Type" class="form-control" required ng-change="typeChanged()">
+                        <option value="">Select Type</option>
+                        <option value="0">Individual</option>
+                        <option value="1">Organization</option>
+                    </select>
+                    <div class="validation-error" ng-if="validationErrors.type">{{validationErrors.type}}</div>
+                </div>
+                <div class="form-group" ng-show="client.Type === '0'" ng-class="{'has-error': validationErrors.birthDate}">
+                    <label>Birth Date</label>
+                    <input type="date" ng-model="client.BirthDate" class="form-control"
+                           ng-value="client.BirthDate | date:'yyyy-MM-dd'"
+                           ng-required="client.Type === '0'" />
+                    <div class="validation-error" ng-if="validationErrors.birthDate">{{validationErrors.birthDate}}</div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-success" ng-click="save()">{{isEdit ? 'Update' : 'Add'}}</button>
+            <button class="btn btn-default" ng-click="cancel()">Cancel</button>
+        </div>
+    </script>
+
+    <script type="text/ng-template" id="reserveModal.html">
+        <div class="modal-header">
+            <h3 class="modal-title">Reserve Phone Number</h3>
+        </div>
+        <div class="modal-body">
+            <phone-selector selected-phone="selectedPhone"></phone-selector>
+            <div class="validation-error" ng-if="showPhoneError">Please select a phone number to reserve.</div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-success" ng-click="reserve()">Reserve</button>
+            <button class="btn btn-default" ng-click="cancel()">Cancel</button>
+        </div>
+    </script>
+
+    <script type="text/ng-template" id="unreserveModal.html">
+        <div class="modal-header">
+            <h3 class="modal-title">Unreserve Phone Number</h3>
+        </div>
+        <div class="modal-body" ng-if="reservedPhones.length > 0">
+            <p>Client: <strong>{{client.Name}}</strong></p>
+            <div ng-if="isMultiple">
+                <label>Select phone number to unreserve:</label>
+                <select class="form-control"
+                        ng-model="selectedPhoneId"
+                        ng-options="phone.Id as phone.Number for phone in reservedPhones"
+                        ng-change="onPhoneSelected()">
+                    <option value="">-- Select Phone Number --</option>
+                </select>
+                <div class="validation-error" ng-if="showPhoneError">Please select a phone number to unreserve.</div>
+            </div>
+            <div ng-if="!isMultiple">
+                <p>Only one reserved phone number found:</p>
+                <p><strong>{{reservedPhones[0].Number}}</strong></p>
+            </div>
+        </div>
+        <div class="modal-footer" ng-if="reservedPhones.length > 0">
+            <button class="btn btn-warning" ng-click="unreserve()">Unreserve</button>
+            <button class="btn btn-default" ng-click="cancel()">Cancel</button>
+        </div>
+        <div class="modal-body" ng-if="reservedPhones.length === 0">
+            <p>No active reservations found for this client.</p>
+        </div>
+        <div class="modal-footer" ng-if="reservedPhones.length === 0">
+            <button class="btn btn-default" ng-click="cancel()">Close</button>
+        </div>
+    </script>
+
+    <script>
+        angular.module('clientApplication', ['ui.bootstrap'])
+            .factory('toastService', ['$timeout', function ($timeout) {
+                return {
+                    show: function (message, type = 'success', duration = 3000) {
+                        const toastContainer = document.getElementById('toastContainer');
+                        const toast = document.createElement('div');
+                        toast.className = `toast-message ${type}`;
+                        toast.innerHTML = `
+                                <span>${message}</span>
+                                <div class="toast-progress"></div>
+                            `;
+
+                        toastContainer.appendChild(toast);
+                        void toast.offsetWidth;
+                        toast.classList.add('show');
+
+                        const progressBar = toast.querySelector('.toast-progress');
+                        progressBar.style.transition = `transform ${duration}ms linear`;
+                        $timeout(() => progressBar.style.transform = 'scaleX(1)', 50);
+
+                        $timeout(() => {
+                            toast.classList.remove('show');
+                            $timeout(() => toast.remove(), 400);
+                        }, duration);
+                    }
+                };
+            }])
+
+            .directive('phoneSelector', ['$http', function ($http) {
+                return {
+                    restrict: 'E',
+                    scope: { selectedPhone: '=' },
+                    template: `
+                            <select class="form-control" ng-model="selectedPhone" ng-options="phone.Id as phone.Number for phone in phones">
+                                <option value="">Select Phone Number</option>
+                            </select>
+                        `,
+                    link: function (scope) {
+                        $http.get('/api/phone').then(function (response) {
+                            scope.phones = response.data;
+                        });
+                    }
+                };
+            }])
+
+            .controller('ClientController', ['$uibModal', '$http', '$scope', '$window', 'toastService',
+                function ($uibModal, $http, $scope, $window, toastService) {
+                    var clientCtrl = this;
+
+                    // Initialize controller
+                    clientCtrl.clients = [];
+                    clientCtrl.filteredClients = [];
+                    clientCtrl.filters = { name: '', type: '' };
+                    clientCtrl.clientTypes = [
+                        { value: '', text: 'Filter by Type' },
+                        { value: 0, text: 'Individual' },
+                        { value: 1, text: 'Organization' }
+                    ];
+                    clientCtrl.activeReservationsCache = {};
+                    clientCtrl.isLoggedIn = false;
+                    clientCtrl.pageReady = false;
+
+                    // Check login status
+                    $http.get('/api/account/isloggedin').then(function (res) {
+                        clientCtrl.isLoggedIn = res.data.isLoggedIn;
+                        if (!clientCtrl.isLoggedIn) {
+                            toastService.show('You must log in first!', 'error');
+                            $window.location.href = '/Home/Login';
+                        } else {
+                            clientCtrl.pageReady = true;
+                            clientCtrl.loadClients();
+                        }
+                    }, function () {
+                        $window.location.href = '/Home/Login';
+                    });
+
+                    // Load clients from API
+                    clientCtrl.loadClients = function () {
+                        $http.get('/api/client').then(function (response) {
+                            clientCtrl.clients = response.data.map(function (client) {
+                                return {
+                                    Id: client.Id,
+                                    Name: client.Name,
+                                    Type: client.Type.toString(), // Convert to string for consistency
+                                    BirthDate: client.BirthDate ? new Date(client.BirthDate) : null
+                                };
+                            });
+                            clientCtrl.filteredClients = angular.copy(clientCtrl.clients);
+                            clientCtrl.preloadActiveReservations();
+                        }, function (error) {
+                            toastService.show('Error loading clients: ' + error.statusText, 'error');
+                        });
+                    };
+
+                    // Preload active reservations
+                    clientCtrl.preloadActiveReservations = function () {
+                        clientCtrl.activeReservationsCache = {};
+                        var promiseList = clientCtrl.clients.map(function (client) {
+                            return $http.get('/api/phoneNumberReservations/client/' + client.Id)
+                                .then(function (response) {
+                                    clientCtrl.activeReservationsCache[client.Id] = response.data && response.data.length > 0;
+                                }, function () {
+                                    clientCtrl.activeReservationsCache[client.Id] = false;
+                                });
+                        });
+                        Promise.all(promiseList).then(function () {
+                            if (!$scope.$$phase) $scope.$apply();
+                        });
+                    };
+
+                    // Search/filter function
+                    clientCtrl.search = function () {
+                        var nameFilter = clientCtrl.filters.name ? clientCtrl.filters.name.toLowerCase() : '';
+                        var typeFilter = clientCtrl.filters.type;
+                        clientCtrl.filteredClients = clientCtrl.clients.filter(function (client) {
+                            var matchesName = !nameFilter || (client.Name && client.Name.toLowerCase().includes(nameFilter));
+                            var matchesType = (typeFilter === '') || (client.Type === typeFilter.toString());
+                            return matchesName && matchesType;
+                        });
+                    };
+
+                    // Logout function
+                    clientCtrl.logout = function () {
+                        $http.post('/api/account/logout').then(function () {
+                            clientCtrl.isLoggedIn = false;
+                            toastService.show('Logged out successfully.');
+                            $window.location.href = '/Home/Login';
+                        }, function (error) {
+                            toastService.show('Error logging out: ' + error.statusText, 'error');
+                        });
+                    };
+
+                    // Open add client modal
+                    clientCtrl.openAddModal = function () {
+                        var modalInstance = $uibModal.open({
+                            templateUrl: 'addEditModal.html',
+                            controller: ['$scope', '$uibModalInstance', '$http', 'toastService', function ($scope, $uibModalInstance, $http, toastService) {
+                                $scope.isEdit = false;
+                                $scope.client = { Type: '', Name: '', BirthDate: null };
+                                $scope.validationErrors = {};
+                                var originalBirthDate = null;
+
+                                $scope.typeChanged = function () {
+                                    if ($scope.client.Type != '0') {
+                                        $scope.client.BirthDate = null;
+                                        $scope.validationErrors.birthDate = null;
+                                    } else if (originalBirthDate) {
+                                        $scope.client.BirthDate = originalBirthDate;
+                                    }
+                                };
+
+                                function validateAge(birthDate) {
+                                    var today = new Date();
+                                    var age = today.getFullYear() - birthDate.getFullYear();
+                                    var m = today.getMonth() - birthDate.getMonth();
+                                    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                                        age--;
+                                    }
+                                    return age >= 18;
+                                }
+
+                                function validate() {
+                                    $scope.validationErrors = {};
+
+                                    if (!$scope.client.Name || $scope.client.Name.trim() === '') {
+                                        $scope.validationErrors.name = 'Name is required.';
+                                        return false;
+                                    }
+
+                                    var nameRegex = /^[a-zA-Z\s]*$/;
+                                    if (!nameRegex.test($scope.client.Name)) {
+                                        $scope.validationErrors.name = 'Name can only contain letters and spaces.';
+                                        return false;
+                                    }
+
+                                    if ($scope.client.Type === '') {
+                                        $scope.validationErrors.type = 'Type is required.';
+                                        return false;
+                                    }
+
+                                    if ($scope.client.Type == '0') {
+                                        if (!$scope.client.BirthDate) {
+                                            $scope.validationErrors.birthDate = 'Birth Date is required for Individuals.';
+                                            return false;
+                                        } else if (!validateAge(new Date($scope.client.BirthDate))) {
+                                            $scope.validationErrors.birthDate = 'Client must be at least 18 years old.';
+                                            return false;
+                                        }
+                                    }
+                                    return true;
+                                }
+
+                                $scope.save = function () {
+                                    if (!validate()) {
+                                        toastService.show('Please fix validation errors', 'error');
+                                        return;
+                                    }
+
+                                    var clientToSave = angular.copy($scope.client);
+                                    clientToSave.Type = parseInt(clientToSave.Type);
+
+                                    $http.post('/api/client', clientToSave).then(function () {
+                                        toastService.show('Client added successfully!');
+                                        $uibModalInstance.close();
+                                    }, function (error) {
+                                        toastService.show(error.data.message || error.statusText || 'Error adding client', 'error');
+                                    });
+                                };
+
+                                $scope.cancel = function () {
+                                    $uibModalInstance.dismiss('cancel');
+                                };
+                            }]
+                        });
+
+                        modalInstance.result.then(function () {
+                            clientCtrl.loadClients();
+                        });
+                    };
+                    clientCtrl.openEditModal = function (client) {
+                        console.log('Edit button clicked for client:', client); // Debugging
+
+                        try {
+                            var modalInstance = $uibModal.open({
+                                templateUrl: 'addEditModal.html',
+                                controller: ['$scope', '$uibModalInstance', '$http', 'toastService',
+                                    function ($scope, $uibModalInstance, $http, toastService) {
+                                        // Initialize modal
+                                        $scope.isEdit = true;
+                                        $scope.client = angular.copy(client);
+
+                                        // Ensure proper type conversion
+                                        $scope.client.Type = $scope.client.Type.toString();
+
+                                        // Convert BirthDate to Date object if it exists
+                                        if ($scope.client.BirthDate) {
+                                            $scope.client.BirthDate = new Date($scope.client.BirthDate);
+                                        }
+
+                                        // Store original values
+                                        $scope.originalValues = {
+                                            type: $scope.client.Type,
+                                            birthDate: $scope.client.BirthDate ? new Date($scope.client.BirthDate) : null
+                                        };
+
+                                        $scope.validationErrors = {};
+
+                                        // Type change handler
+                                        $scope.typeChanged = function () {
+                                            console.log('Type changed to:', $scope.client.Type);
+                                            if ($scope.client.Type === '0') { // Individual
+                                                // Restore original birth date if available
+                                                if ($scope.originalValues.birthDate) {
+                                                    $scope.client.BirthDate = new Date($scope.originalValues.birthDate);
+                                                }
+                                            } else { // Organization
+                                                $scope.client.BirthDate = null;
+                                            }
+                                        };
+
+                                        // Age validation
+                                        function validateAge(birthDate) {
+                                            if (!birthDate) return false;
+                                            var today = new Date();
+                                            var age = today.getFullYear() - birthDate.getFullYear();
+                                            var m = today.getMonth() - birthDate.getMonth();
+                                            if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                                                age--;
+                                            }
+                                            return age >= 18;
+                                        }
+
+                                        // Form validation
+                                        function validate() {
+                                            $scope.validationErrors = {};
+                                            var isValid = true;
+
+                                            // Name validation
+                                            if (!$scope.client.Name || $scope.client.Name.trim() === '') {
+                                                $scope.validationErrors.name = 'Name is required';
+                                                isValid = false;
+                                            }
+
+                                            // Type validation
+                                            if (!$scope.client.Type) {
+                                                $scope.validationErrors.type = 'Type is required';
+                                                isValid = false;
+                                            }
+
+                                            // Birth date validation for Individuals
+                                            if ($scope.client.Type === '0') {
+                                                if (!$scope.client.BirthDate) {
+                                                    $scope.validationErrors.birthDate = 'Birth date is required';
+                                                    isValid = false;
+                                                } else if (!validateAge($scope.client.BirthDate)) {
+                                                    $scope.validationErrors.birthDate = 'Must be at least 18 years old';
+                                                    isValid = false;
+                                                }
+                                            }
+
+                                            return isValid;
+                                        }
+
+                                        // Save function
+                                        $scope.save = function () {
+                                            console.log('Save clicked', $scope.client);
+                                            if (!validate()) {
+                                                toastService.show('Please fix errors', 'error');
+                                                return;
+                                            }
+
+                                            // Prepare data for API
+                                            var data = {
+                                                Id: $scope.client.Id,
+                                                Name: $scope.client.Name,
+                                                Type: parseInt($scope.client.Type),
+                                                BirthDate: $scope.client.Type === '0' ? $scope.client.BirthDate : null
+                                            };
+
+                                            $http.put('/api/client/' + data.Id, data)
+                                                .then(function () {
+                                                    toastService.show('Client updated!');
+                                                    $uibModalInstance.close(true);
+                                                })
+                                                .catch(function (error) {
+                                                    console.error('Update error:', error);
+                                                    toastService.show('Update failed: ' + error.statusText, 'error');
+                                                });
+                                        };
+
+                                        // Cancel function
+                                        $scope.cancel = function () {
+                                            $uibModalInstance.dismiss('cancel');
+                                        };
+                                    }],
+                                size: 'md',
+                                backdrop: 'static'
+                            });
+
+                            modalInstance.result.then(function () {
+                                clientCtrl.loadClients();
+                            }, function () {
+                                console.log('Modal dismissed');
+                            });
+
+                        } catch (e) {
+                            console.error('Error opening modal:', e);
+                            toastService.show('Error opening edit form', 'error');
+                        }
+                    };
+                    // Open reserve phone modal
+                    clientCtrl.openReserveModal = function (client) {
+                        var modalInstance = $uibModal.open({
+                            templateUrl: 'reserveModal.html',
+                            controller: ['$scope', '$uibModalInstance', '$http', 'toastService', function ($scope, $uibModalInstance, $http, toastService) {
+                                $scope.selectedPhone = null;
+                                $scope.currentReservedPhoneIds = [];
+                                $scope.showPhoneError = false;
+
+                                $http.get('/api/phoneNumberReservations/client/' + client.Id).then(function (response) {
+                                    $scope.currentReservedPhoneIds = response.data.map(function (phone) { return phone.Id; });
+                                });
+
+                                $scope.reserve = function () {
+                                    $scope.showPhoneError = false;
+
+                                    if (!$scope.selectedPhone) {
+                                        $scope.showPhoneError = true;
+                                        toastService.show('Please select a phone number to reserve.', 'error');
+                                        return;
+                                    }
+                                    if ($scope.currentReservedPhoneIds.includes($scope.selectedPhone)) {
+                                        toastService.show('You have already reserved this phone number.', 'error');
+                                        return;
+                                    }
+                                    $http.post('/api/phoneNumberReservations/reserve', {
+                                        ClientId: client.Id,
+                                        PhoneNumberId: $scope.selectedPhone
+                                    }).then(function () {
+                                        toastService.show('Phone number reserved successfully!');
+                                        $uibModalInstance.close();
+                                    }, function (error) {
+                                        if (error.status === 409) {
+                                            toastService.show(error.data || 'This phone number is already reserved by another client.', 'error');
+                                        } else if (error.data && error.data.message && error.data.message.toLowerCase().includes('already has')) {
+                                            toastService.show('Client already has an active reservation.', 'error');
+                                        } else {
+                                            toastService.show('Error reserving phone number: ' + error.statusText, 'error');
+                                        }
+                                    });
+                                };
+
+                                $scope.cancel = function () {
+                                    $uibModalInstance.dismiss('cancel');
+                                };
+                            }]
+                        });
+                        modalInstance.result.then(function () {
+                            clientCtrl.loadClients();
+                        });
+                    };
+
+                    // Open unreserve phone modal
+                    clientCtrl.openUnreserveModal = function (client) {
+                        var modalInstance = $uibModal.open({
+                            templateUrl: 'unreserveModal.html',
+                            controller: ['$scope', '$uibModalInstance', '$http', 'toastService', function ($scope, $uibModalInstance, $http, toastService) {
+                                $scope.client = client;
+                                $scope.reservedPhones = [];
+                                $scope.isMultiple = false;
+                                $scope.selectedPhoneId = null;
+                                $scope.showPhoneError = false;
+
+                                $http.get('/api/phoneNumberReservations/client/' + client.Id).then(function (response) {
+                                    $scope.reservedPhones = response.data;
+                                    $scope.isMultiple = $scope.reservedPhones.length > 1;
+                                    if ($scope.isMultiple && $scope.reservedPhones.length > 0) {
+                                        $scope.selectedPhoneId = $scope.reservedPhones[0].Id;
+                                    }
+                                });
+
+                                $scope.onPhoneSelected = function () {
+                                    $scope.showPhoneError = false;
+                                };
+
+                                $scope.unreserve = function () {
+                                    var phoneIdToUnreserve = $scope.isMultiple
+                                        ? $scope.selectedPhoneId
+                                        : ($scope.reservedPhones[0] && $scope.reservedPhones[0].Id);
+
+                                    if (!phoneIdToUnreserve) {
+                                        $scope.showPhoneError = true;
+                                        toastService.show('Please select a phone number to unreserve.', 'error');
+                                        return;
+                                    }
+
+                                    $http.post('/api/phoneNumberReservations/unreserve', {
+                                        ClientId: client.Id,
+                                        PhoneNumberId: phoneIdToUnreserve
+                                    }).then(function () {
+                                        toastService.show('Phone number unreserved successfully!');
+                                        $uibModalInstance.close();
+                                    }, function (error) {
+                                        toastService.show('Error unreserving phone number: ' + error.statusText, 'error');
+                                    });
+                                };
+
+                                $scope.cancel = function () {
+                                    $uibModalInstance.dismiss('cancel');
+                                };
+                            }]
+                        });
+                        modalInstance.result.then(function () {
+                            clientCtrl.loadClients();
+                        });
+                    };
+                }]);
+    </script>
+</body>
+</html>

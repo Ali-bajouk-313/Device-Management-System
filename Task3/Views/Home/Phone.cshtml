@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html ng-app="phoneApp">
+<head>
+    <meta charset="utf-8" />
+    <title>Phone Page</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
+    <script src="https://angular-ui.github.io/bootstrap/ui-bootstrap-tpls-0.14.3.js"></script>
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            overflow: auto;
+        }
+
+            /* Scrollbar */
+            body::-webkit-scrollbar {
+                width: 10px;
+            }
+
+            body::-webkit-scrollbar-thumb {
+                background-color: #ccc;
+                border-radius: 10px;
+            }
+
+            body::-webkit-scrollbar-track {
+                background-color: #f0f2f5;
+            }
+
+        /* Navbar */
+        .navbar {
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin: 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+
+            .navbar .container-fluid {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .navbar .navbar-brand {
+                font-size: 26px;
+                font-weight: 700;
+                color: #2d3436;
+            }
+
+            .navbar .nav > li > a {
+                color: #555 !important;
+                font-weight: 600;
+                padding: 10px 16px;
+                border-radius: 8px;
+                transition: background-color 0.25s ease;
+            }
+
+                .navbar .nav > li > a:hover,
+                .navbar .nav > li.active > a {
+                    background-color: #dfe6e9 !important;
+                    color: #0984e3 !important;
+                }
+
+        /* Form */
+        .form-inline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+            .form-inline input,
+            .form-inline select {
+                padding: 12px 16px;
+                font-size: 15px;
+                border: none;
+                border-radius: 10px;
+                width: 240px;
+                background-color: #ffffff;
+                box-shadow: inset 2px 2px 6px #dcdde1, inset -2px -2px 6px #ffffff;
+                transition: all 0.2s ease-in-out;
+            }
+
+                .form-inline input:focus,
+                .form-inline select:focus {
+                    outline: none;
+                    box-shadow: 0 0 0 3px rgba(9, 132, 227, 0.25);
+                }
+
+        /* Buttons */
+        .btn {
+            font-size: 15px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.05);
+            transition: background 0.3s ease, transform 0.2s;
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+            }
+
+        .btn-primary {
+            background: #0984e3;
+            color: #fff;
+        }
+
+        .btn-success {
+            background: #00b894;
+            color: #fff;
+        }
+
+        .btn-info {
+            background: #74b9ff;
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: #fdcb6e;
+            color: #2d3436;
+        }
+
+        .btn-default {
+            background: #dfe6e9;
+            color: #2d3436;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+            margin-bottom: 30px;
+        }
+
+        th, td {
+            padding: 16px;
+            background: #ffffff;
+            border-radius: 12px;
+            text-align: left;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.03);
+        }
+
+        th {
+            background-color: #f5f6fa;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        tbody tr:hover td {
+            background-color: #e3f2fd;
+        }
+
+        /* Action Buttons */
+        .action-buttons .btn {
+            margin-right: 10px;
+        }
+
+            .action-buttons .btn:last-child {
+                margin-right: 0;
+            }
+
+        /* Modal */
+        .modal-header {
+            background-color: #2d3436;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            padding: 16px;
+        }
+
+        .modal-content {
+            border-radius: 12px;
+            background-color: #ffffff;
+            padding: 16px;
+        }
+
+        .modal-footer {
+            text-align: right;
+            padding: 16px;
+        }
+
+        /* Toasts */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast-message {
+            background-color: #00b894;
+            color: #ffffff;
+            padding: 14px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+            min-width: 240px;
+        }
+
+            .toast-message.error {
+                background-color: #d63031;
+            }
+
+            .toast-message.warning {
+                background-color: #e17055;
+            }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background-color: #55efc4;
+            animation: progressBar 2.5s ease-out forwards;
+            border-radius: 0 0 10px 10px;
+            width: 100%;
+        }
+
+
+        /* Validation Error */
+        .validation-error {
+            color: #d63031;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body ng-controller="PhoneCtrl as ctrl" ng-class="{'hidden-content': !ctrl.isLoggedIn}">
+
+    <nav class="navbar navbar-default">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#">Device Management</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li><a href="/Home/Index">Device</a></li>
+                <li><a href="/Home/Client">Client</a></li>
+                <li class="active"><a href="/Home/Phone">Phone</a></li>
+                <li><a href="/Home/Reservations">Reservation</a></li>
+                <li><a href="/Home/ClientTypeReport">Client Type Report</a></li>
+                <li><a href="/Home/PhoneNumberStatusReport">Phone Status Report</a></li>
+                <li ng-if="!ctrl.isLoggedIn"><a href="/Home/Login">Login</a></li>
+                <li ng-if="ctrl.isLoggedIn"><a href="#" ng-click="ctrl.logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="container">
+        <h1 style="text-align:center; font-size:28px; font-weight:700; color:#2c3e50; margin: 30px 0 25px;">Phone Page</h1>
+
+        <div class="form-inline">
+            <input type="text" ng-model="ctrl.filters.number" placeholder="Filter by Number " />
+            <device-selector selected-device-id="ctrl.filters.deviceId"></device-selector>
+            <button class="btn btn-primary" ng-click="ctrl.search()">Search</button>
+            <button class="btn btn-primary" ng-click="ctrl.openAddModal()">Add</button>
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 15%;">ID</th>
+                    <th style="width: 25%;">Number</th>
+                    <th style="width: 45%;">Device</th>
+                    <th style="width: 15%;">Edit</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="phone in ctrl.filteredPhones">
+                    <td>{{phone.Id}}</td>
+                    <td>{{phone.Number}}</td>
+                    <td>{{ctrl.getDeviceName(phone.DeviceId)}}</td>
+                    <td><button class="btn btn-default" ng-click="ctrl.openEditModal(phone)">Edit</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script type="text/ng-template" id="addEditModal.html">
+        <div class="modal-header">
+            <h3 class="modal-title">{{isEdit ? 'Edit Phone' : 'Add Phone'}}</h3>
+        </div>
+        <div class="modal-body">
+            <form name="phoneForm" novalidate>
+                <div class="form-group">
+                    <label>Number</label>
+                    <input type="text" name="number" ng-model="phone.Number" class="form-control"
+                           placeholder="Ex : 81 898 456" required
+                           ng-pattern="/^[\d ]*$/"
+                           ng-change="formatPhoneNumber()" />
+                    <div class="text-danger" ng-show="showErrors && !phone.Number">Phone number is required.</div>
+                    <div class="text-danger" ng-show="showErrors && phoneForm.number.$error.pattern">
+                        Only numbers and spaces are allowed.
+                    </div>
+                    <div class="text-danger" ng-show="showErrors && phone.Number && !localNumberRegex.test(phone.Number)">
+                        Invalid Lebanese phone number format (e.g. 03 897 456).
+                    </div>
+                    <div class="text-danger" ng-show="showErrors && isDuplicate">This phone number already exists.</div>
+                </div>
+                <div class="form-group">
+                    <label>Device</label>
+                    <device-selector selected-device-id="phone.DeviceId"></device-selector>
+                    <div class="text-danger" ng-show="showErrors && !phone.DeviceId">Device is required.</div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-success" ng-click="save()"> {{isEdit ? 'Update' : 'Add'}} </button>
+            <button class="btn btn-default" ng-click="cancel()">Cancel</button>
+        </div>
+    </script>
+
+    <script>
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast' + (isError ? ' error' : '');
+            toast.textContent = message;
+
+            const progress = document.createElement('div');
+            progress.className = 'toast-progress';
+
+            toast.appendChild(progress);
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                progress.style.width = '100%';
+            }, 10);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    toast.remove();
+                }, 500);
+            }, 2500);
+        }
+
+        angular.module('phoneApp', ['ui.bootstrap'])
+            .directive('deviceSelector', ['$http', function ($http) {
+                return {
+                    restrict: 'E',
+                    scope: {
+                        selectedDeviceId: '='
+                    },
+                    template: `
+                                <select class="form-control"
+                                        ng-model="selectedDeviceId"
+                                        ng-options="device.Id as device.Name for device in devices">
+                                    <option value="">Select Device</option>
+                                </select>
+                            `,
+                    link: function (scope) {
+                        $http.get('/api/device').then(function (response) {
+                            scope.devices = response.data;
+                        });
+                    }
+                };
+            }])
+            .controller('PhoneCtrl', ['$uibModal', '$http', '$window', function ($uibModal, $http, $window) {
+                var vm = this;
+                vm.phones = [];
+                vm.filteredPhones = [];
+                vm.filters = { number: '', deviceId: '' };
+                vm.devices = [];
+                vm.isLoggedIn = false;
+
+                // Regex for format: "XX XXX XXX" e.g. "03 897 456"
+                vm.localNumberRegex = /^\d{2} \d{3} \d{3}$/;
+
+                vm.getDeviceName = function (deviceId) {
+                    var device = vm.devices.find(d => d.Id === deviceId);
+                    return device ? device.Name : '';
+                };
+
+                vm.search = function () {
+                    const numberFilter = vm.filters.number.toLowerCase();
+                    const deviceFilter = vm.filters.deviceId;
+                    vm.filteredPhones = vm.phones.filter(phone =>
+                        (!numberFilter || phone.Number.toLowerCase().includes(numberFilter)) &&
+                        (!deviceFilter || phone.DeviceId == deviceFilter)
+                    );
+                };
+
+                vm.logout = function () {
+                    $http.post('/api/account/logout').then(() => {
+                        vm.isLoggedIn = false;
+                        $window.location.href = '/Home/Login';
+                    });
+                };
+
+                vm.openAddModal = function () {
+                    var modalInstance = $uibModal.open({
+                        templateUrl: 'addEditModal.html',
+                        controller: ['$scope', '$uibModalInstance', '$http', function ($scope, $uibModalInstance, $http) {
+                            $scope.isEdit = false;
+                            $scope.phone = { Number: '', DeviceId: null };
+                            $scope.showErrors = false;
+                            $scope.isDuplicate = false;
+
+                            $scope.localNumberRegex = vm.localNumberRegex;
+
+                            // Format phone number as user types (XX XXX XXX)
+                            $scope.formatPhoneNumber = function () {
+                                if (!$scope.phone.Number) return;
+
+                                // Remove all non-digit characters
+                                let numbers = $scope.phone.Number.replace(/\D/g, '');
+
+                                // Format as XX XXX XXX
+                                let formatted = '';
+                                if (numbers.length > 0) {
+                                    formatted = numbers.substring(0, 2);
+                                }
+                                if (numbers.length > 2) {
+                                    formatted += ' ' + numbers.substring(2, 5);
+                                }
+                                if (numbers.length > 5) {
+                                    formatted += ' ' + numbers.substring(5, 8);
+                                }
+
+                                // Limit to 8 digits (2 + 3 + 3)
+                                if (numbers.length > 8) {
+                                    numbers = numbers.substring(0, 8);
+                                }
+
+                                $scope.phone.Number = formatted;
+                            };
+
+                            $scope.save = function () {
+                                $scope.showErrors = true;
+
+                                if (!$scope.phone.Number) {
+                                    showToast("Phone number is required.", true);
+                                    return;
+                                }
+
+                                if (!$scope.localNumberRegex.test($scope.phone.Number)) {
+                                    showToast("Invalid Lebanese phone number format (e.g. 03 897 456).", true);
+                                    return;
+                                }
+
+                                if (!$scope.phone.DeviceId) {
+                                    showToast("Please select a device.", true);
+                                    return;
+                                }
+
+                                $scope.isDuplicate = vm.phones.some(p => p.Number === $scope.phone.Number);
+                                if ($scope.isDuplicate) {
+                                    showToast("This phone number already exists.", true);
+                                    return;
+                                }
+
+                                $http.post('/api/phone', $scope.phone).then(() => {
+                                    showToast(`Phone number ${$scope.phone.Number} added successfully!`);
+                                    $uibModalInstance.close();
+                                }, () => {
+                                    showToast("Failed to add phone.", true);
+                                });
+                            };
+
+                            $scope.cancel = function () { $uibModalInstance.dismiss(); };
+                        }]
+                    });
+                    modalInstance.result.then(loadPhones);
+                };
+
+                vm.openEditModal = function (phone) {
+                    var modalInstance = $uibModal.open({
+                        templateUrl: 'addEditModal.html',
+                        controller: ['$scope', '$uibModalInstance', '$http', function ($scope, $uibModalInstance, $http) {
+                            $scope.isEdit = true;
+                            $scope.phone = angular.copy(phone);
+                            $scope.showErrors = false;
+                            $scope.isDuplicate = false;
+
+                            $scope.localNumberRegex = vm.localNumberRegex;
+
+                            // Format phone number as user types (XX XXX XXX)
+                            $scope.formatPhoneNumber = function () {
+                                if (!$scope.phone.Number) return;
+
+                                // Remove all non-digit characters
+                                let numbers = $scope.phone.Number.replace(/\D/g, '');
+
+                                // Format as XX XXX XXX
+                                let formatted = '';
+                                if (numbers.length > 0) {
+                                    formatted = numbers.substring(0, 2);
+                                }
+                                if (numbers.length > 2) {
+                                    formatted += ' ' + numbers.substring(2, 5);
+                                }
+                                if (numbers.length > 5) {
+                                    formatted += ' ' + numbers.substring(5, 8);
+                                }
+
+                                // Limit to 8 digits (2 + 3 + 3)
+                                if (numbers.length > 8) {
+                                    numbers = numbers.substring(0, 8);
+                                }
+
+                                $scope.phone.Number = formatted;
+                            };
+
+                            $scope.save = function () {
+                                $scope.showErrors = true;
+
+                                if (!$scope.phone.Number) {
+                                    showToast("Phone number is required.", true);
+                                    return;
+                                }
+
+                                if (!$scope.localNumberRegex.test($scope.phone.Number)) {
+                                    showToast("Invalid Lebanese phone number format (e.g. 03 897 456).", true);
+                                    return;
+                                }
+
+                                if (!$scope.phone.DeviceId) {
+                                    showToast("Please select a device.", true);
+                                    return;
+                                }
+
+                                $scope.isDuplicate = vm.phones.some(p => p.Number === $scope.phone.Number && p.Id !== $scope.phone.Id);
+                                if ($scope.isDuplicate) {
+                                    showToast("This phone number already exists.", true);
+                                    return;
+                                }
+
+                                $http.put('/api/phone/' + $scope.phone.Id, $scope.phone).then(() => {
+                                    showToast(`Phone number ${$scope.phone.Number} updated successfully!`);
+                                    $uibModalInstance.close();
+                                }, () => {
+                                    showToast("Failed to update phone.", true);
+                                });
+                            };
+
+                            $scope.cancel = function () { $uibModalInstance.dismiss(); };
+                        }]
+                    });
+                    modalInstance.result.then(loadPhones);
+                };
+
+                function loadPhones() {
+                    return $http.get('/api/phone').then(res => {
+                        vm.phones = res.data;
+                        vm.filteredPhones = angular.copy(vm.phones);
+                    });
+                }
+
+                function loadDevices() {
+                    return $http.get('/api/device').then(res => {
+                        vm.devices = res.data;
+                    });
+                }
+
+                $http.get('/api/account/isloggedin').then(function (res) {
+                    vm.isLoggedIn = res.data.isLoggedIn;
+                    if (!vm.isLoggedIn) {
+                        $window.location.href = '/Home/Login';
+                    } else {
+                        loadDevices().then(loadPhones);
+                    }
+                }, function () {
+                    $window.location.href = '/Home/Login';
+                });
+
+            }]);
+    </script>
+</body>
+</html>
